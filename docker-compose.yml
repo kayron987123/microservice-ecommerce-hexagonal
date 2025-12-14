@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ecommerce-microservice-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=gad-dev
+      - POSTGRES_PASSWORD=123456789
+    volumes:
+      - ./infra/postgres/init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - ecommerce-network
+
+networks:
+  ecommerce-network:
+    driver: bridge
