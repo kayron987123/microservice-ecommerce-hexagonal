@@ -1,10 +1,11 @@
 package pe.gad.ecommerce.userservice.domain.model;
 
+import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 @Data
+@Builder
 public class Address {
     private String id;
     private String street;

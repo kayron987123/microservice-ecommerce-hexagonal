@@ -2,6 +2,7 @@ package pe.gad.ecommerce.userservice.infrastructure.adapters.output.persistence.
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @ToString
+@SuperBuilder
 public class AddressEntity extends AuditableEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

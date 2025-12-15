@@ -2,12 +2,12 @@ package pe.gad.ecommerce.userservice.infrastructure.adapters.output.persistence.
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
+import org.springframework.data.annotation.LastModifiedDate;
 import pe.gad.ecommerce.userservice.domain.enums.UserStatus;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 @Table(name = "users")
@@ -16,6 +16,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @ToString
+@SuperBuilder
 public class UserEntity extends AuditableEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -39,10 +40,15 @@ public class UserEntity extends AuditableEntity{
     private UserStatus status = UserStatus.ACTIVE;
 
     @Column(name = "updated_at", nullable = false)
+    @LastModifiedDate
     private LocalDateTime updatedAt;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<AddressEntity> addresses = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(

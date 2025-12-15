@@ -1,13 +1,21 @@
 package pe.gad.ecommerce.userservice.domain.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import pe.gad.ecommerce.userservice.domain.enums.UserStatus;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class User {
     private String id;
     private String email;
@@ -16,8 +24,13 @@ public class User {
     private String lastName;
     private String phone;
     private UserStatus status;
-    private List<Address> addresses;
-    private Set<Role> roles;
+
+    @Builder.Default
+    private List<Address> addresses = new ArrayList<>();
+
+    @Builder.Default
+    private Set<Role> roles = new HashSet<>();
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -44,12 +57,7 @@ public class User {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void assignRole(String roleName) {
-        this.roles.removeIf(role -> role.getName().equals(roleName));
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public String getFullName() {
-        return this.firstName + " " + this.lastName;
+    public void assignRole(Role role) {
+        this.roles.add(role);
     }
 }
