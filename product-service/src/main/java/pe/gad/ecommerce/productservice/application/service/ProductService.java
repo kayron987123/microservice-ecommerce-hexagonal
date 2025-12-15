@@ -27,6 +27,8 @@ public class ProductService implements ProductServicePort {
 
     @Override
     public PaginatedResponse<ProductDto> getProductListWithFiltersAndPagination(PaginationFilter paginationFilter, ProductFilterParams filterParams) {
+        log.info("PaginationFilter: {}", paginationFilter);
+        log.info("ProductFilterParams: {}", filterParams);
         ProductSearchQuery query = ProductSearchQuery.builder()
                 .name(filterParams.name())
                 .description(filterParams.description())
@@ -43,10 +45,12 @@ public class ProductService implements ProductServicePort {
             sortBy = paginationFilter.sortBy();
         }
 
+        Sort.Order order = new Sort.Order(direction, sortBy).ignoreCase();
+
         PageRequest pageRequest = PageRequest.of(
                 paginationFilter.pageNumber(),
                 paginationFilter.pageSize(),
-                Sort.by(direction, sortBy)
+                Sort.by(order)
         );
 
         Page<Product> productPage = productPersistencePort.getPageProductsFiltered(pageRequest, query);

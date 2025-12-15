@@ -1,6 +1,7 @@
 package pe.gad.ecommerce.productservice.infrastructure.adapters.input.rest;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,14 +12,20 @@ import pe.gad.ecommerce.productservice.application.ports.input.dto.PaginatedResp
 import pe.gad.ecommerce.productservice.application.ports.input.dto.PaginationFilter;
 import pe.gad.ecommerce.productservice.application.ports.input.dto.ProductDto;
 import pe.gad.ecommerce.productservice.application.ports.input.dto.ProductFilterParams;
+import pe.gad.ecommerce.productservice.infrastructure.adapters.input.rest.mapper.ProductRestMapper;
+import pe.gad.ecommerce.productservice.infrastructure.adapters.input.rest.model.dto.ProductSummaryDto;
+import pe.gad.ecommerce.productservice.infrastructure.adapters.input.rest.model.response.DataResponse;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
 public class ProductRestAdapter {
     private final ProductServicePort productServicePort;
+    private final ProductRestMapper productRestMapper;
 
     @GetMapping
     public ResponseEntity<?> getProductsPaginatedAndFiltered(@RequestParam(defaultValue = "0") int page,
@@ -36,6 +43,27 @@ public class ProductRestAdapter {
         PaginatedResponse<ProductDto> productDtoPaginatedResponse = productServicePort.getProductListWithFiltersAndPagination(paginationFilter,
                 productFilterParams);
 
-        return ResponseEntity.ok(productDtoPaginatedResponse);
+        List<ProductSummaryDto> productSummaryDtoList = productDtoPaginatedResponse.content()
+                .stream()
+                .map(productRestMapper::productDtoToSummaryDto)
+                .toList();
+
+        PaginatedResponse<ProductSummaryDto> productSummaryDtoPaginatedResponse = new PaginatedResponse<>(
+                productSummaryDtoList,
+                productDtoPaginatedResponse.pageNumber(),
+                productDtoPaginatedResponse.pageSize(),
+                productDtoPaginatedResponse.totalElements(),
+                productDtoPaginatedResponse.totalPages(),
+                productDtoPaginatedResponse.isLast()
+        );
+
+        DataResponse<PaginatedResponse<ProductSummaryDto>> productSummaryDtoDataResponse = DataResponse.<PaginatedResponse<ProductSummaryDto>>builder()
+                .status(HttpStatus.OK.value())
+                .message("Products retrieved successfully")
+                .data(productSummaryDtoPaginatedResponse)
+                .timestamp(LocalDateTime.now().toString())
+                .build();
+
+        return ResponseEntity.ok(productSummaryDtoDataResponse);
     }
 }
